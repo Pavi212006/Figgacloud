@@ -1,0 +1,101 @@
+{
+  "info": {
+    "name": "ReturnLoop API",
+    "_postman_id": "4c7f3a1d-2b31-4a9a-9d10-returnloop",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "returnId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/health"
+      }
+    },
+    {
+      "name": "Register customer",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\":\"Demo Customer\",\"email\":\"customer@example.com\",\"password\":\"Password123\",\"role\":\"customer\"}"
+        },
+        "url": "{{baseUrl}}/api/auth/register"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "if(pm.response.code===201){const d=pm.response.json();pm.collectionVariables.set('token',d.token);}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create return",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"orderReference\":\"ORD-1001\",\"productName\":\"Wireless Headphones\",\"purchaseDate\":\"2026-12-10\",\"quantity\":1,\"unitPrice\":1999,\"reason\":\"damaged\",\"description\":\"Left earcup is not working.\"}"
+        },
+        "url": "{{baseUrl}}/api/returns"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "if(pm.response.code===201){pm.collectionVariables.set('returnId',pm.response.json().returnRequest._id);}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "List my returns",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/returns"
+      }
+    }
+  ]
+}
