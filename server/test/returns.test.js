@@ -30,4 +30,7 @@ test("refund amount cannot be negative, non-numeric or exceed item total", () =>
   assert.equal(isValidRefundAmount(201, 2, 100), false);
   assert.equal(isValidRefundAmount(-1, 2, 100), false);
   assert.equal(isValidRefundAmount("invalid", 2, 100), false);
+  assert.equal(isValidRefundAmount("", 2, 100), false);
+  assert.equal(isValidRefundAmount(null, 2, 100), false);
+  assert.equal(isValidRefundAmount(0, 2, 100), true);
 });
