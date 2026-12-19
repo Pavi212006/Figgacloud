@@ -7,9 +7,9 @@ Return handling often spans customer emails, spreadsheets, warehouse checks and 
 
 ## Features
 - JWT authentication with customer, staff and admin roles.
-- Staff/admin registration protected by a private invitation code.
+- Staff registration protected by a private invitation code; administrator accounts cannot be self-created through public registration.
 - Return-window eligibility check (default: 14 days; configurable).
-- Customer return submission and personal request history.
+- Customer return submission, personal request history and cancellation while a request is still pending.
 - Staff return queue and controlled status transitions.
 - Product condition inspection with notes.
 - Refund, replacement or rejection resolution records.
@@ -61,7 +61,7 @@ The Vite development server proxies `/api` requests to port 5000. Do not commit 
 
 ## Demo workflow
 1. Register a customer account and submit a return (purchase date must be within the configured return window).
-2. Register an operations staff account using the private `STAFF_INVITE_CODE` configured in the server environment.
+2. Register an operations staff account using the private `STAFF_INVITE_CODE` configured in the server environment. Public registration cannot create administrator accounts; an administrator must be provisioned by the system owner.
 3. Sign in as staff and process the request:
    `REQUESTED → UNDER_REVIEW → APPROVED → IN_TRANSIT → RECEIVED → INSPECTED → RESOLVED → COMPLETED`.
 4. Record inspection condition and notes. Resolve with refund, replacement or rejection.
@@ -96,6 +96,7 @@ These tests cover allowed return-status transitions, purchase-date eligibility (
 
 ## Testing checklist
 - [ ] Register customer and staff accounts; verify staff registration fails without the invite code.
+- [ ] Verify public administrator registration is rejected.
 - [ ] Login and verify a token is returned.
 - [ ] Submit a valid return and verify it appears in the customer's list.
 - [ ] Submit an out-of-window purchase and verify HTTP 422.
@@ -105,6 +106,7 @@ These tests cover allowed return-status transitions, purchase-date eligibility (
 - [ ] Process a return through inspection and resolution.
 - [ ] Verify refund amount cannot exceed quantity × unit price.
 - [ ] Verify activity records are appended for each action.
+- [ ] Verify a customer can cancel a pending request and cannot cancel it after review begins.
 
 ## Code0 development activity log
 The assessment asks for 3–5 real examples of Code0 usage. Fill this section with activities you actually perform; do not claim generated suggestions as completed work without verification.
@@ -116,6 +118,11 @@ The assessment asks for 3–5 real examples of Code0 usage. Fill this section wi
 | 3. |  |  |  |
 | 4. (optional) |  |  |  |
 | 5. (optional) |  |  |  |
+
+## Security and deployment notes
+- Set a long, unique `JWT_SECRET` and a private `STAFF_INVITE_CODE` in the hosting environment; never commit real values.
+- Public registration permits customer accounts and invite-protected staff accounts only. Administrator accounts must be provisioned by the system owner through a controlled database/admin process.
+- Configure `CLIENT_ORIGIN` to the exact deployed frontend origin before production use.
 
 ## Limitations
 - Refunds are recorded in the application; no real payment gateway is connected.
