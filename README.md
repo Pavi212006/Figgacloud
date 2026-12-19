@@ -84,6 +84,16 @@ A return can be rejected during review. Customers can cancel only while the requ
 | PATCH | /api/returns/:id/cancel | Owner | Cancel new request |
 | GET | /api/returns/analytics/overview | Staff/admin | Operational metrics |
 
+## Automated backend tests
+
+Run the backend business-rule tests from the `server` directory:
+
+```bash
+npm test
+```
+
+These tests cover allowed return-status transitions, purchase-date eligibility (including invalid and future dates), and refund amount limits. GitHub Actions runs these tests alongside the backend syntax check and frontend production build.
+
 ## Testing checklist
 - [ ] Register customer and staff accounts; verify staff registration fails without the invite code.
 - [ ] Login and verify a token is returned.
