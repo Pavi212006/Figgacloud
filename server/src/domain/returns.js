@@ -23,7 +23,8 @@ export function validatePurchaseDate(purchaseDate, now = new Date(), windowDays 
 }
 
 export function isValidRefundAmount(amount, quantity, unitPrice) {
+  if (amount === null || amount === undefined || (typeof amount === "string" && !amount.trim())) return false;
   const value = Number(amount);
   const maximum = Number(quantity) * Number(unitPrice);
-  return Number.isFinite(value) && value >= 0 && value <= maximum;
+  return Number.isFinite(value) && Number.isFinite(maximum) && maximum >= 0 && value >= 0 && value <= maximum;
 }
